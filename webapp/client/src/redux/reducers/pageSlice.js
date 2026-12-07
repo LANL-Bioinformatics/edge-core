@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 
 const initialState = {
   submittingForm: false,
+  ssoAuthenticated: false,
   path: null,
 }
 
@@ -14,6 +15,11 @@ export const pageSlice = createSlice({
     setSubmittingForm: (state, action) => {
       state.submittingForm = action.payload
     },
+    // Use the PayloadAction type to declare the contents of `action.payload`
+    setSsoAuthenticated: (state, action) => {
+      state.ssoAuthenticated = action.payload
+    },
+    // Use the PayloadAction type to declare the contents of `action.payload`
     setPath: (state, action) => {
       state.path = action.payload
     },
@@ -24,7 +30,9 @@ export const pageSlice = createSlice({
 // the state. Selectors can also be defined inline where they're used instead of
 // in the slice file. For example: `useSelector((state: RootState) => state.counter.value)`
 export const selectSubmittingForm = (state) => state.page.submittingForm
+export const selectSsoAuthenticated = (state) => state.page.ssoAuthenticated
+export const selectPath = (state) => state.page.path
 
-export const { setSubmittingForm, setPath } = pageSlice.actions
+export const { setSubmittingForm, setSsoAuthenticated, setPath } = pageSlice.actions
 
 export default pageSlice.reducer

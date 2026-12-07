@@ -32,7 +32,10 @@ const {
   login,
   oauthLogin,
   getAnnouncement,
+  ssoLogin,
 } = require('../controllers/user-controller')
+const { verifyProxyHeader } = require('../../middleware/proxyAuth')
+const config = require('../../config')
 
 /**
  * @swagger
@@ -66,14 +69,16 @@ const {
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.post(
-  '/register',
-  registerValidationRules(),
-  registerValidate,
-  async (req, res) => {
-    await register(req, res)
-  },
-)
+if (!config.AUTH.PROXY_SSO) {
+  router.post(
+    '/register',
+    registerValidationRules(),
+    registerValidate,
+    async (req, res) => {
+      await register(req, res)
+    },
+  )
+}
 
 /**
  * @swagger
@@ -108,14 +113,16 @@ router.post(
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.put(
-  '/activate',
-  activateValidationRules(),
-  activateValidate,
-  async (req, res) => {
-    await activate(req, res)
-  },
-)
+if (!config.AUTH.PROXY_SSO) {
+  router.put(
+    '/activate',
+    activateValidationRules(),
+    activateValidate,
+    async (req, res) => {
+      await activate(req, res)
+    },
+  )
+}
 
 /**
  * @swagger
@@ -150,14 +157,16 @@ router.put(
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.post(
-  '/getActivationLink',
-  getActionLinkValidationRules(),
-  getActionLinkValidate,
-  async (req, res) => {
-    await getActivationLink(req, res)
-  },
-)
+if (!config.AUTH.PROXY_SSO) {
+  router.post(
+    '/getActivationLink',
+    getActionLinkValidationRules(),
+    getActionLinkValidate,
+    async (req, res) => {
+      await getActivationLink(req, res)
+    },
+  )
+}
 
 /**
  * @swagger
@@ -192,14 +201,16 @@ router.post(
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.put(
-  '/resetPassword',
-  resetPasswordValidationRules(),
-  resetPasswordValidate,
-  async (req, res) => {
-    await resetPassword(req, res)
-  },
-)
+if (!config.AUTH.PROXY_SSO) {
+  router.put(
+    '/resetPassword',
+    resetPasswordValidationRules(),
+    resetPasswordValidate,
+    async (req, res) => {
+      await resetPassword(req, res)
+    },
+  )
+}
 
 /**
  * @swagger
@@ -234,14 +245,16 @@ router.put(
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.post(
-  '/getResetPasswordLink',
-  getActionLinkValidationRules(),
-  getActionLinkValidate,
-  async (req, res) => {
-    await getResetPasswordLink(req, res)
-  },
-)
+if (!config.AUTH.PROXY_SSO) {
+  router.post(
+    '/getResetPasswordLink',
+    getActionLinkValidationRules(),
+    getActionLinkValidate,
+    async (req, res) => {
+      await getResetPasswordLink(req, res)
+    },
+  )
+}
 
 /**
  * @swagger
@@ -276,14 +289,17 @@ router.post(
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.post(
-  '/login',
-  loginValidationRules(),
-  loginValidate,
-  async (req, res) => {
-    await login(req, res)
-  },
-)
+// disable login route if PROXY_SSO is enabled, since login will be handled by the proxy server
+if (!config.AUTH.PROXY_SSO) {
+  router.post(
+    '/login',
+    loginValidationRules(),
+    loginValidate,
+    async (req, res) => {
+      await login(req, res)
+    },
+  )
+}
 
 /**
  * @swagger
@@ -318,18 +334,43 @@ router.post(
  *             schema:
  *               $ref: '#/components/models/serverError'
  */
-router.post(
-  '/oauthLogin',
-  oauthLoginValidationRules(),
-  oauthLoginValidate,
-  async (req, res) => {
-    await oauthLogin(req, res)
-  },
-)
+if (!config.AUTH.PROXY_SSO) {
+  router.post(
+    '/oauthLogin',
+    oauthLoginValidationRules(),
+    oauthLoginValidate,
+    async (req, res) => {
+      await oauthLogin(req, res)
+    },
+  )
+}
 
 // get system announcement
 router.get('/announcement', async (req, res) => {
   await getAnnouncement(req, res)
+})
+
+// create sso login session
+if (config.AUTH.PROXY_SSO) {
+  router.post('/ssoLogin', verifyProxyHeader, async (req, res) => {
+    await ssoLogin(req, res)
+  })
+}
+
+// API route to get authentication status for SSO
+router.get('/auth', async (req, res) => {
+  if (config.AUTH.PROXY_SSO) {
+    return res.json({
+      ssoAuthenticated: true,
+      success: true,
+      message: 'Proxy SSO is enabled',
+    })
+  }
+  return res.json({
+    ssoAuthenticated: false,
+    success: true,
+    message: 'Proxy SSO is not enabled',
+  })
 })
 
 module.exports = router

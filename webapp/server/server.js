@@ -66,7 +66,7 @@ app.use(bodyParser.json())
 // Passport middleware
 app.use(passport.initialize())
 // Passport config
-require('./edge-api/utils/passport')(passport)
+require('./middleware/passport')(passport)
 // Health check endpoint
 // Must stay in front of the static/catch-all handlers below, otherwise the
 // React index.html is served instead and the check always reports HTTP 200.

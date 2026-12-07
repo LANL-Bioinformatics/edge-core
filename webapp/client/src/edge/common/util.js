@@ -10,6 +10,7 @@ export const apis = {
   register: '/api/user/register',
   login: '/api/user/login',
   oauthLogin: '/api/user/oauthLogin',
+  ssoLogin: '/api/user/ssoLogin',
   activate: '/api/user/activate',
   getActivationLink: '/api/user/getActivationLink',
   resetPassword: '/api/user/resetPassword',

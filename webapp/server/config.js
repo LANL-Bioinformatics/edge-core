@@ -224,6 +224,13 @@ const config = {
     // A secret string with which the web server will sign JWTs (JSON Web Tokens).
     // Note: You can generate one via: $ node -e 'console.log(require("crypto").randomBytes(20).toString("hex"))'
     JWT_SECRET: process.env.JWT_SECRET,
+    // PROXY_SSO true/false: whether to enable SSO login via a reverse proxy.
+    // If true, the proxy must provide the user identity in a custom header and sign it with a shared secret.
+    // Note: If PROXY_SSO is enabled, the /login /oauthLogin /register /resetPassword /activateroutes will be disabled
+    // and login will be handled by the proxy server.
+    // Default: false
+    PROXY_SSO: makeBoolean(process.env.PROXY_SSO) || false,
+    PROXY_SHARED_SECRET: process.env.PROXY_SHARED_SECRET || null,
   },
   CLIENT: {
     // Path to the client's "build" directory on the filesystem.
@@ -244,6 +251,7 @@ const config = {
     // Name of the job-runner service that executes nextflow workflows. Exists
     // because deployments register the service under different names.
     RUNNER_NAME: process.env.NEXTFLOW_RUNNER_NAME || 'nextflow',
+
     // Max allowed number of jobs in nextflow.
     NUM_JOBS_MAX: makeIntIfDefined(process.env.NEXTFLOW_NUM_JOBS_MAX) || 100000,
     // Total size of the input files allowed per job.

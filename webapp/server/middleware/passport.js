@@ -1,8 +1,8 @@
 const JwtStrategy = require('passport-jwt').Strategy
 const { ExtractJwt } = require('passport-jwt')
-const User = require('../models/user')
-const logger = require('../../utils/logger')
-const config = require('../../config')
+const User = require('../edge-api/models/user')
+const logger = require('../utils/logger')
+const config = require('../config')
 
 const opts = {}
 opts.jwtFromRequest = ExtractJwt.fromAuthHeaderAsBearerToken()

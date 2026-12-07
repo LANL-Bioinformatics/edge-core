@@ -5,9 +5,12 @@ import 'core-js'
 
 import App from './App'
 import store from 'src/redux/store'
+import { AuthProvider } from './AuthContext'
 
 createRoot(document.getElementById('root')).render(
   <Provider store={store}>
-    <App />
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </Provider>,
 )

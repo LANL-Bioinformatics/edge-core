@@ -62,6 +62,9 @@ const loginAsync = createAsyncThunk('user/login', async (userData, { dispatch })
     if (userData.oauth) {
       url = apis.oauthLogin
     }
+    if (userData.sso) {
+      url = apis.ssoLogin
+    }
     const data = await postData(url, userData)
     // Save to localStorage
     // Set token to localStorage
@@ -80,11 +83,12 @@ const loginAsync = createAsyncThunk('user/login', async (userData, { dispatch })
     )
     dispatch(setSubmittingForm(false))
   } catch (err) {
+    //console.log('ERR', err)
     if (typeof err === 'string') {
       dispatch(addError({ login: err ? err : 'API server error' }))
     } else {
       if (err.error) {
-        dispatch(addError(err.error))
+        dispatch(addError({ login: err.error }))
       } else {
         dispatch(addError({ login: 'API server error' }))
       }

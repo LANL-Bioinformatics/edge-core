@@ -28,6 +28,7 @@ const AppHeader = () => {
   const sidebarShow = useSelector((state) => state.coreui.sidebarShow)
   const navigate = useNavigate()
   const user = useSelector((state) => state.user)
+  const ssoAuthenticated = useSelector((state) => state.page.ssoAuthenticated)
   const [orcidid, setOrcidid] = useState()
 
   const signOut = (e) => {
@@ -104,7 +105,7 @@ const AppHeader = () => {
                 <CHeaderNav className="ms-3">
                   <AppHeaderDropdown user={user} logout={(e) => signOut(e)} />
                 </CHeaderNav>
-                {config.ORCID.IS_ENABLED && (
+                {config.ORCID.IS_ENABLED && !ssoAuthenticated && (
                   <CHeaderNav className="edge-header-orcid" style={{ paddingRight: '0px' }}>
                     <a href={'https://orcid.org/' + orcidid} target="_blank" rel="noreferrer">
                       <img
@@ -124,7 +125,7 @@ const AppHeader = () => {
           </>
         ) : (
           <>
-            {!config.APP.SINGLE_USER_MODE_IS_ENABLED && (
+            {!config.APP.SINGLE_USER_MODE_IS_ENABLED && !ssoAuthenticated && (
               <>
                 {config.APP.USER_AUTH_IS_ENABLED && (
                   <CHeaderNav className="ms-auto">

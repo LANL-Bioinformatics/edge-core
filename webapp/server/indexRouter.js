@@ -11,6 +11,7 @@ const adminUserRoutes = require('./edge-api/routes/admin-user')
 const adminProjectRoutes = require('./edge-api/routes/admin-project')
 const adminBulkSubmissionRoutes = require('./edge-api/routes/admin-bulkSubmission')
 const adminUploadRoutes = require('./edge-api/routes/admin-upload')
+const { verifyProxyHeader } = require('./middleware/proxyAuth')
 
 /* GET home page. */
 router.get('/', (req, res) => {
@@ -21,46 +22,55 @@ router.use('/user', userRoutes)
 router.use('/public/projects', projectRoutes)
 router.use(
   '/auth-user',
+  verifyProxyHeader,
   passport.authenticate('user', { session: false }),
   authUserRoutes,
 )
 router.use(
   '/auth-user',
+  verifyProxyHeader,
   passport.authenticate('user', { session: false }),
   authUserProjectRoutes,
 )
 router.use(
   '/auth-user',
+  verifyProxyHeader,
   passport.authenticate('user', { session: false }),
   authUserBulkSubmissionRoutes,
 )
 router.use(
   '/auth-user',
+  verifyProxyHeader,
   passport.authenticate('user', { session: false }),
   authUserUploadRoutes,
 )
 router.use(
   '/auth-user',
+  verifyProxyHeader,
   passport.authenticate('user', { session: false }),
   authUserDataRoutes,
 )
 router.use(
   '/admin',
+  verifyProxyHeader,
   passport.authenticate('admin', { session: false }),
   adminUserRoutes,
 )
 router.use(
   '/admin',
+  verifyProxyHeader,
   passport.authenticate('admin', { session: false }),
   adminProjectRoutes,
 )
 router.use(
   '/admin',
+  verifyProxyHeader,
   passport.authenticate('admin', { session: false }),
   adminBulkSubmissionRoutes,
 )
 router.use(
   '/admin',
+  verifyProxyHeader,
   passport.authenticate('admin', { session: false }),
   adminUploadRoutes,
 )

@@ -15,6 +15,7 @@ const Login = (props) => {
   const user = useSelector((state) => state.user)
   const loginErrors = useSelector((state) => state.message.errors)
   const messages = useSelector((state) => state.message.messages)
+  const ssoAuthenticated = useSelector((state) => state.page.ssoAuthenticated)
 
   useEffect(() => {
     dispatch(cleanMessage())
@@ -41,60 +42,91 @@ const Login = (props) => {
     navigate('/oauth')
   }
 
+  const ssoLogin = () => {
+    const userData = { sso: true }
+    dispatch(login(userData))
+  }
+
   return (
     <div className="app-body flex-row align-items-center">
       <Row className="justify-content-center um-form">
         <Col md="4">
-          <LoginForm messages={messages} errors={loginErrors} onSubmit={handleValidSubmit} />
-          <Row className="justify-content-center">
-            {config.APP.EMAIL_IS_ENABLED && (
-              <>
-                <Col xs="12">
-                  <Link to="/activate">
-                    <Button color="link" className="px-0">
-                      Account not active?
-                    </Button>
-                  </Link>
-                </Col>
-                <Col xs="12">
-                  <Link to="/resetPassword">
-                    <Button color="link" className="px-0">
-                      Forgot your password?
-                    </Button>
-                  </Link>
-                </Col>
-              </>
-            )}
-            <Col xs="12">
-              <Link to="/register">
-                <Button color="link" className="px-0">
-                  No account? Create one
+          {!ssoAuthenticated && (
+            <LoginForm messages={messages} errors={loginErrors} onSubmit={handleValidSubmit} />
+          )}
+          {ssoAuthenticated && (
+            <>
+              <Col xs="12">
+                You need to login to access this feature. Please click the button below to login
+                with your CBRN CORe credentials.
+                <br></br>
+                <br></br>
+                <Button
+                  color="success"
+                  className="px-4 text-white"
+                  block
+                  onClick={() => ssoLogin()}
+                >
+                  Login with CBRN CORe Credentials
                 </Button>
-              </Link>
-            </Col>
-            {config.ORCID.IS_ENABLED && (
-              <>
-                <Col xs="12">
-                  <hr></hr>
-                  <p className="text-muted">
-                    Use your ORCID account for faster login or registration
-                  </p>
-
-                  <Button
-                    color="success"
-                    className="px-4 text-white"
-                    block
-                    onClick={() => toOrcidLogin()}
-                  >
-                    Login with ORCiD
+                <br></br>
+                <span className="pt-3 edge-text-size-small red-text">
+                  {loginErrors.login ? `Login failed: ${loginErrors.login}` : ''}
+                </span>
+              </Col>
+            </>
+          )}
+          {!ssoAuthenticated && (
+            <Row className="justify-content-center">
+              {config.APP.EMAIL_IS_ENABLED && (
+                <>
+                  <Col xs="12">
+                    <Link to="/activate">
+                      <Button color="link" className="px-0">
+                        Account not active?
+                      </Button>
+                    </Link>
+                  </Col>
+                  <Col xs="12">
+                    <Link to="/resetPassword">
+                      <Button color="link" className="px-0">
+                        Forgot your password?
+                      </Button>
+                    </Link>
+                  </Col>
+                </>
+              )}
+              <Col xs="12">
+                <Link to="/register">
+                  <Button color="link" className="px-0">
+                    No account? Create one
                   </Button>
-                </Col>
-              </>
-            )}
-            <span className="pt-3 text-muted edge-text-size-small">
-              {config.APP.DISTRIBUTION_NOTE}
-            </span>
-          </Row>
+                </Link>
+              </Col>
+              {config.ORCID.IS_ENABLED && (
+                <>
+                  <Col xs="12">
+                    <hr></hr>
+                    <p className="text-muted">
+                      Use your ORCID account for faster login or registration
+                    </p>
+
+                    <Button
+                      color="success"
+                      className="px-4 text-white"
+                      block
+                      onClick={() => toOrcidLogin()}
+                    >
+                      Login with ORCiD
+                    </Button>
+                  </Col>
+                </>
+              )}
+              <span className="pt-3 text-muted edge-text-size-small">
+                {config.APP.DISTRIBUTION_NOTE}
+              </span>
+            </Row>
+          )}
         </Col>
       </Row>
     </div>

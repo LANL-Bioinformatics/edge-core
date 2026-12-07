@@ -435,6 +435,89 @@ const getAnnouncement = async (req, res) => {
   }
 }
 
+// Create SSO login session from external SSO provider.
+// If user not exists, create a new user with default role and active status.
+// Return a Bearer token.
+const ssoLogin = async (req, res) => {
+  const data = req.proxyUser
+  try {
+    logger.debug(`/api/user/ssoLogin: ${JSON.stringify(data.email)}`)
+    // Find user by email
+    let user = await User.findOneAndUpdate(
+      {
+        email: { $eq: data.email },
+      },
+      { $set: { lastLogin: new Date() } },
+      { new: true },
+    )
+    // Is active user?
+    if (user && !user.active) {
+      logger.error(`ssoLogin: Account ${data.email} is not active.`)
+      return res.status(400).json({
+        error: { login: 'Your account is blocked.' },
+        message: 'Action failed',
+        success: false,
+      })
+    }
+    // If user not exists, create a new user with default role and active status
+    if (!user) {
+      logger.info(
+        `Create account from SSO login: ${data.email} authenticated by SSO`,
+      )
+
+      // encode password and add new user to DB
+      const hashedPassword = await encodePassword(
+        data.password ? data.password : randomize('Aa0!', 12),
+      )
+      const code = randomize('0', 6)
+      const newUser = new User({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        password: hashedPassword,
+        oauth: 'sso',
+        role: 'user',
+        active: true,
+        code,
+      })
+
+      await newUser.save()
+    }
+
+    // query the user again to get the updated user with lastLogin
+    user = await User.findOne({
+      email: { $eq: data.email },
+    })
+
+    // Create JWT Payload
+    const payload = {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+      active: user.active,
+      code: user.code,
+      notification: user.notification,
+    }
+
+    // Sign token
+    const token = await signToken(payload)
+    return res.json({
+      token: `Bearer ${token}`,
+      message: 'Action successful',
+      success: true,
+    })
+  } catch (err) {
+    logger.error(`ssoLogin failed: ${err}`)
+    return res.status(500).json({
+      error: { login: 'Login failed.' },
+      message: sysError,
+      success: false,
+    })
+  }
+}
+
 module.exports = {
   register,
   activate,
@@ -444,4 +527,5 @@ module.exports = {
   login,
   oauthLogin,
   getAnnouncement,
+  ssoLogin,
 }
